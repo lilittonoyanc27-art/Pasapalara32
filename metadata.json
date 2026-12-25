@@ -1,0 +1,6 @@
+{
+  "name": "PASAPALABRA — Academia Interactiva de Español",
+  "description": "Plataforma educativa interactiva de español con 3 programas completos de Pasapalabra con subtítulos sincronizados y traducción al armenio, 84 Roscos temáticos, 20 juegos intelectuales, simulador de conversación, cocina interactiva y laboratorio de gramática.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
