@@ -4,6 +4,7 @@ import { CONJUGATION_VERBS, GRAMMAR_MODULES } from './dataGrammarLab';
 import { LEGACY_GRAMMAR } from './dataLegacyGames';
 import { ClickTranslate } from './ClickTranslate';
 import { createRecord, matchesSpanishAnswer, playTone } from './storage';
+import { shuffleAnswers } from './shuffle';
 import type { GameRecord } from './types';
 
 interface GrammarLabProps {
@@ -21,10 +22,14 @@ export const GrammarLab: React.FC<GrammarLabProps> = ({
 }) => {
   const [section, setSection] = useState<'modulos' | 'conjugador' | 'fichas'>('modulos');
   const [moduleId, setModuleId] = useState(GRAMMAR_MODULES[0].id);
-  const activeMod = useMemo(
-    () => GRAMMAR_MODULES.find((m) => m.id === moduleId) || GRAMMAR_MODULES[0],
-    [moduleId],
+  // All modules are shuffled together: answers are stored by option index and
+  // must stay valid when the user switches modules and comes back.
+  const [quizSeed, setQuizSeed] = useState(0);
+  const modules = useMemo(
+    () => GRAMMAR_MODULES.map((m) => ({ ...m, exercises: shuffleAnswers(m.exercises, 'options') })),
+    [quizSeed],
   );
+  const activeMod = useMemo(() => modules.find((m) => m.id === moduleId) || modules[0], [modules, moduleId]);
 
   // Module quiz state
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -173,7 +178,10 @@ export const GrammarLab: React.FC<GrammarLabProps> = ({
                 <h3 className="font-display font-bold text-white text-lg">Práctica interactiva</h3>
                 <button
                   type="button"
-                  onClick={() => setAnswers({})}
+                  onClick={() => {
+                    setAnswers({});
+                    setQuizSeed((s) => s + 1);
+                  }}
                   className="text-xs text-sky-300 hover:text-amber-300 inline-flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reiniciar respuestas

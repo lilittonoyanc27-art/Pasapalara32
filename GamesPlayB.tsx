@@ -29,17 +29,9 @@ import {
 import { LEGACY_GAMES } from './dataLegacyGames';
 import { ClickTranslate } from './ClickTranslate';
 import { createRecord, formatTimeSec, matchesSpanishAnswer, playTone, speakSpanish } from './storage';
+import { shuffle, shuffleAnswers } from './shuffle';
 import type { GameComponentProps } from './GamesPlayA';
 import type { QuizQuestionLegacy } from './types';
-
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
 
 // Accurate Spanish number-to-words converter (0 to 1,000,000)
 function numberToSpanish(n: number): string {
@@ -102,7 +94,7 @@ const AdivinanzasGame: React.FC<Omit<GameComponentProps, 'gameId'>> = ({
   onTranslationOpened,
 }) => {
   const [seed, setSeed] = useState(0);
-  const items = useMemo(() => shuffle(RIDDLE_ITEMS).slice(0, 10), [seed]);
+  const items = useMemo(() => shuffleAnswers(shuffle(RIDDLE_ITEMS).slice(0, 10), 'options'), [seed]);
   const [idx, setIdx] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
@@ -387,7 +379,7 @@ const GranConcursoGame: React.FC<Omit<GameComponentProps, 'gameId'>> = ({
       explanation: q.explanation,
       hyExplanation: q.hyExplanation,
     }));
-    return shuffle([...GRAN_CONCURSO_ITEMS, ...legacy]).slice(0, 12);
+    return shuffleAnswers(shuffle([...GRAN_CONCURSO_ITEMS, ...legacy]).slice(0, 12), 'options');
   }, [seed]);
 
   const [idx, setIdx] = useState(0);
@@ -537,7 +529,7 @@ const ContrarrelojGame: React.FC<Omit<GameComponentProps, 'gameId'>> = ({
     const q1 = GRAN_CONCURSO_ITEMS.map((q) => ({
       prompt: q.prompt,
       hyPrompt: q.hyPrompt,
-      options: q.options.map((o) => ({ es: o.es, correct: o.correct })),
+      options: shuffle(q.options.map((o) => ({ es: o.es, correct: o.correct }))),
     }));
     const q2 = TRUE_FALSE_NEW.map((t) => ({
       prompt: `¿Verdadero o falso? ${t.statement}`,
@@ -1744,7 +1736,11 @@ const PistaMusicalGame: React.FC<Omit<GameComponentProps, 'gameId'>> = ({
   onSaveRecord,
   onTranslationOpened,
 }) => {
-  const tracks = useMemo(() => [...PISTA_MUSICAL_P3, ...LEGACY_GAMES.pistaMusical], []);
+  const [seed, setSeed] = useState(0);
+  const tracks = useMemo(
+    () => shuffleAnswers([...PISTA_MUSICAL_P3, ...LEGACY_GAMES.pistaMusical], 'options'),
+    [seed],
+  );
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -1781,6 +1777,7 @@ const PistaMusicalGame: React.FC<Omit<GameComponentProps, 'gameId'>> = ({
           level: 'Original',
         }),
       );
+      setSeed((s) => s + 1);
       setIdx(0);
       setPicked(null);
       setScore(0);
@@ -1854,7 +1851,7 @@ const LegacyQuizGame: React.FC<
   }
 > = ({ gameKey, title, questions, audioFocus, playerName, soundEnabled, onSaveRecord, onTranslationOpened }) => {
   const [seed, setSeed] = useState(0);
-  const list = useMemo(() => shuffle(questions).slice(0, 12), [questions, seed]);
+  const list = useMemo(() => shuffleAnswers(shuffle(questions).slice(0, 12), 'options'), [questions, seed]);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);

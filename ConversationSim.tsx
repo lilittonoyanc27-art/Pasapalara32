@@ -13,6 +13,7 @@ import {
 import { CONVERSATION_CATEGORIES } from './dataConversations';
 import { ClickTranslate } from './ClickTranslate';
 import { createRecord, playTone, speakSpanish } from './storage';
+import { shuffleAnswers } from './shuffle';
 import type { FavoriteItem, GameRecord } from './types';
 
 interface ConversationSimProps {
@@ -46,6 +47,11 @@ export const ConversationSim: React.FC<ConversationSimProps> = ({
 
   const [tab, setTab] = useState<'dialogo' | 'rol' | 'quiz' | 'profesor'>('dialogo');
 
+  // Answer order is redrawn for each situation and on every restart
+  const [practiceSeed, setPracticeSeed] = useState(0);
+  const roleplay = useMemo(() => shuffleAnswers(situation.roleplay, 'choices'), [situation, practiceSeed]);
+  const quiz = useMemo(() => shuffleAnswers(situation.quiz, 'options'), [situation, practiceSeed]);
+
   // Roleplay state
   const [rpStep, setRpStep] = useState(0);
   const [rpPicked, setRpPicked] = useState<number | null>(null);
@@ -70,6 +76,7 @@ export const ConversationSim: React.FC<ConversationSimProps> = ({
   };
 
   const resetPractice = () => {
+    setPracticeSeed((s) => s + 1);
     setRpStep(0);
     setRpPicked(null);
     setRpCorrect(0);
@@ -77,7 +84,7 @@ export const ConversationSim: React.FC<ConversationSimProps> = ({
     setQuizAnswers({});
   };
 
-  const currentRp = situation.roleplay[rpStep];
+  const currentRp = roleplay[rpStep];
 
   const handleRpChoice = (idx: number) => {
     if (rpPicked !== null || !currentRp) return;
@@ -354,7 +361,7 @@ export const ConversationSim: React.FC<ConversationSimProps> = ({
           {/* TAB 3: Situation Quiz */}
           {tab === 'quiz' && (
             <div className="space-y-4">
-              {situation.quiz.map((q, qIdx) => {
+              {quiz.map((q, qIdx) => {
                 const picked = quizAnswers[qIdx];
                 return (
                   <div key={qIdx} className="p-5 rounded-2xl bg-[#081c48]/90 border border-sky-400/25 space-y-3">

@@ -26,6 +26,7 @@ import { LEGACY_GAMES } from './dataLegacyGames';
 import { SPANISH_HY_DICT } from './dataVocabLegacy';
 import { ClickTranslate } from './ClickTranslate';
 import { createRecord, matchesSpanishAnswer, normalizeSpanish, playTone, speakSpanish } from './storage';
+import { shuffle, shuffleAnswers } from './shuffle';
 import type { GameRecord, SopaBoard } from './types';
 
 export interface GameComponentProps {
@@ -35,15 +36,6 @@ export interface GameComponentProps {
   onSaveRecord: (record: GameRecord) => void;
   onTranslationOpened: () => void;
   onBack: () => void;
-}
-
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
 }
 
 const LevelBar: React.FC<{
@@ -1222,7 +1214,7 @@ const CommonLinkGame: React.FC<Omit<GameComponentProps, 'gameId'>> = ({
   const [level, setLevel] = useState('Todos');
   const [seed, setSeed] = useState(0);
   const items = useMemo(
-    () => shuffle(COMMON_LINK_ITEMS.filter((i) => level === 'Todos' || i.level === level)),
+    () => shuffleAnswers(shuffle(COMMON_LINK_ITEMS.filter((i) => level === 'Todos' || i.level === level)), 'options'),
     [level, seed],
   );
   const [idx, setIdx] = useState(0);
@@ -1375,7 +1367,7 @@ const IntrusoGame: React.FC<Omit<GameComponentProps, 'gameId'>> = ({
       hyExplanation: q.hyExplanation,
     }));
     const all = [...INTRUSO_NEW, ...legacyConverted];
-    return shuffle(all.filter((x) => level === 'Todos' || x.level === level)).slice(0, 12);
+    return shuffleAnswers(shuffle(all.filter((x) => level === 'Todos' || x.level === level)).slice(0, 12), 'items');
   }, [level, seed]);
 
   const [idx, setIdx] = useState(0);
@@ -1720,7 +1712,10 @@ const CompletaFraseGame: React.FC<Omit<GameComponentProps, 'gameId'>> = ({
         hyExplanation: q.hyExplanation,
       };
     });
-    return shuffle([...FILL_BLANK_NEW, ...legacy].filter((x) => level === 'Todos' || x.level === level)).slice(0, 12);
+    return shuffleAnswers(
+      shuffle([...FILL_BLANK_NEW, ...legacy].filter((x) => level === 'Todos' || x.level === level)).slice(0, 12),
+      'options',
+    );
   }, [level, seed]);
 
   const [idx, setIdx] = useState(0);

@@ -14,16 +14,8 @@ import {
 import { KITCHEN_GLOSSARY, RECIPES } from './dataKitchen';
 import { ClickTranslate } from './ClickTranslate';
 import { createRecord, playTone, speakSpanish } from './storage';
+import { shuffle, shuffleAnswers } from './shuffle';
 import type { GameRecord } from './types';
-
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
 
 interface KitchenSimProps {
   playerName: string;
@@ -56,6 +48,7 @@ export const KitchenSim: React.FC<KitchenSimProps> = ({
 
   // Quiz state
   const [quizPicked, setQuizPicked] = useState<Record<number, number>>({});
+  const quiz = useMemo(() => shuffleAnswers(recipe.quiz, 'options'), [recipe]);
 
   const selectRecipe = (id: string) => {
     const next = RECIPES.find((r) => r.id === id) || RECIPES[0];
@@ -450,7 +443,7 @@ export const KitchenSim: React.FC<KitchenSimProps> = ({
             {/* MODE 3: Recipe Quiz */}
             {modeTab === 'quiz' && (
               <div className="space-y-4">
-                {recipe.quiz.map((q, qIdx) => {
+                {quiz.map((q, qIdx) => {
                   const picked = quizPicked[qIdx];
                   return (
                     <div key={qIdx} className="p-5 rounded-2xl bg-[#051435] border border-sky-400/20 space-y-3">
